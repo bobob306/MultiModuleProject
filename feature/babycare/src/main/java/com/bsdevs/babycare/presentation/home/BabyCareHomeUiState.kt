@@ -30,6 +30,7 @@ data class BabyCareHomeViewData(
     val lastMeasurement: String? = null,
     val lastVaccination: String? = null,
     val lastSleep: String? = null,
+    val nextSleepPrediction: String? = null,
     val activityFeed: List<HomeFeedItem> = emptyList(),
     val dynamicUi: List<NetworkScreenData> = emptyList(),
     val canLoadMore: Boolean = true,

@@ -11,10 +11,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bedtime
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -32,6 +33,9 @@ import androidx.compose.ui.unit.dp
 import com.bsdevs.babycare.core.domain.SleepPredictionEngine
 import com.bsdevs.network.dto.BabyEvent
 import com.bsdevs.network.dto.DailyLogDto
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 @Composable
 fun SleepInsightCardComponent(
@@ -158,7 +162,7 @@ fun SleepChartComponent(
     modifier: Modifier = Modifier
 ) {
     val dailySleepSummaries = remember(cachedDays) {
-        cachedDays.take(7).map { day ->
+        cachedDays.map { day ->
             val sleepEvents = day.events.filterIsInstance<BabyEvent.Sleep>()
             val totalMinutes = sleepEvents.sumOf { it.durationMinutes }
             val napsCount = sleepEvents.count { it.sleepType?.lowercase() == "nap" }
@@ -170,7 +174,7 @@ fun SleepChartComponent(
                 nightCount = nightCount,
                 events = sleepEvents
             )
-        }
+        }.filter { it.totalMinutes > 0 }
     }
 
     Card(
@@ -184,65 +188,82 @@ fun SleepChartComponent(
                 .padding(16.dp)
         ) {
             Text(
-                text = "Recent Sleep History",
+                text = "Sleep History",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(12.dp))
 
-            if (dailySleepSummaries.all { it.totalMinutes == 0L }) {
+            if (dailySleepSummaries.isEmpty()) {
                 Text(
-                    text = "No sleep history available for the past 7 days.",
+                    text = "No sleep history available.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             } else {
-                dailySleepSummaries.forEach { summary ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = summary.date.takeLast(5),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium,
-                            modifier = Modifier.width(50.dp)
-                        )
-
-                        val maxMinutes = 720f // 12h scale
-                        val progress = (summary.totalMinutes.toFloat() / maxMinutes).coerceIn(0.05f, 1f)
-
-                        Box(
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 280.dp)
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    dailySleepSummaries.forEach { summary ->
+                        Row(
                             modifier = Modifier
-                                .weight(1f)
-                                .height(20.dp)
-                                .padding(horizontal = 8.dp)
-                                .clip(RoundedCornerShape(4.dp))
-                                .background(MaterialTheme.colorScheme.outlineVariant)
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
                         ) {
+                            Text(
+                                text = formatDateMMMdd(summary.date),
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Medium,
+                                modifier = Modifier.width(65.dp)
+                            )
+
+                            val maxMinutes = 720f // 12h scale
+                            val progress = (summary.totalMinutes.toFloat() / maxMinutes).coerceIn(0.05f, 1f)
+
                             Box(
                                 modifier = Modifier
-                                    .fillMaxWidth(progress)
+                                    .weight(1f)
                                     .height(20.dp)
-                                    .background(MaterialTheme.colorScheme.primary)
+                                    .padding(horizontal = 8.dp)
+                                    .clip(RoundedCornerShape(4.dp))
+                                    .background(MaterialTheme.colorScheme.outlineVariant)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth(progress)
+                                        .height(20.dp)
+                                        .background(MaterialTheme.colorScheme.primary)
+                                )
+                            }
+
+                            val hours = summary.totalMinutes / 60
+                            val mins = summary.totalMinutes % 60
+                            Text(
+                                text = if (summary.totalMinutes > 0) "${hours}h ${mins}m" else "0m",
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.width(60.dp)
                             )
                         }
-
-                        val hours = summary.totalMinutes / 60
-                        val mins = summary.totalMinutes % 60
-                        Text(
-                            text = if (summary.totalMinutes > 0) "${hours}h ${mins}m" else "0m",
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.width(60.dp)
-                        )
                     }
                 }
             }
         }
+    }
+}
+
+private fun formatDateMMMdd(dateString: String): String {
+    return try {
+        val cleanDate = dateString.substringBefore("T").substringBefore(" ")
+        val localDate = LocalDate.parse(cleanDate)
+        localDate.format(DateTimeFormatter.ofPattern("MMM d", Locale.US))
+    } catch (_: Exception) {
+        dateString.takeLast(5)
     }
 }
 

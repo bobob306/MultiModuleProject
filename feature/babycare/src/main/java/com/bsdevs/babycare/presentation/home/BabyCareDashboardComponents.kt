@@ -109,6 +109,11 @@ fun BabyCareTileRowComponent(
                     val next = viewData?.nextFeedingPrediction
                     if ((last != null) && (next != null)) "$last\n$next" else last ?: next
                 }
+                "SLEEP" -> {
+                    val last = viewData?.lastSleep
+                    val next = viewData?.nextSleepPrediction
+                    if ((last != null) && (next != null)) "$last\n$next" else last ?: next
+                }
 
                 "TEMPERATURE" -> viewData?.lastTemperature
                 "MEASUREMENT" -> viewData?.lastMeasurement

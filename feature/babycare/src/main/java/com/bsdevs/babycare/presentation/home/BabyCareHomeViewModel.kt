@@ -35,6 +35,7 @@ import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
+import com.bsdevs.babycare.core.domain.SleepPredictionEngine
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
@@ -46,6 +47,7 @@ class BabyCareHomeViewModel @Inject constructor(
     private val userRepository: UserRepository,
     private val mapper: ScreenDataMapper,
     private val dispatchers: DispatcherProvider,
+    private val sleepPredictionEngine: SleepPredictionEngine,
 ) : ViewModel() {
 
     private val pageSize = 20
@@ -349,6 +351,19 @@ class BabyCareHomeViewModel @Inject constructor(
             it is BabyEvent.Vaccination
         }?.let { "Last vaccine: ${it.time}" }
 
+        val lastSleepEvent = allEventsFlattened.firstOrNull { it is BabyEvent.Sleep } as? BabyEvent.Sleep
+        val absoluteLastSleep = lastSleepEvent?.let { "Last sleep: ${it.time}" }
+
+        val allSleepLogs = allEventsFlattened.filterIsInstance<BabyEvent.Sleep>()
+        val sleepPrediction = lastSleepEvent?.let {
+            sleepPredictionEngine.predictNextSleep(
+                lastSleep = it,
+                birthDateString = baby?.effectiveBirthDate,
+                recentSleepLogs = allSleepLogs
+            )
+        }
+        val nextSleepPredictionStr = sleepPrediction?.let { "Next: ${it.suggestedTimeFormatted}" }
+
         dailyLogs.forEach { dayLog ->
 
             // 🌟 FIXED: Force all nested events for this calendar day to sort by time (newest first)
@@ -418,6 +433,8 @@ class BabyCareHomeViewModel @Inject constructor(
             lastTemperature = absoluteLastTemperature,
             lastMeasurement = absoluteLastMeasurement,
             lastVaccination = absoluteLastVaccination,
+            lastSleep = absoluteLastSleep,
+            nextSleepPrediction = nextSleepPredictionStr,
             activityFeed = finalizedFeed,
             dynamicUi = _dynamicUi.value,
             currentFilter = filter,

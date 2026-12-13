@@ -84,14 +84,6 @@ class DeveloperMenuViewModel @Inject constructor(
         val babyHomeTiles = listOf(
             ScreenDto.TileDto(
                 index = 0,
-                title = "Nappy",
-                iconName = "ChildCare",
-                destination = "babycare://nappy",
-                subtitleType = "NAPPY",
-                sharedElementKey = "tile_nappy"
-            ),
-            ScreenDto.TileDto(
-                index = 1,
                 title = "Feeding",
                 iconName = "Restaurant",
                 destination = "babycare://feeding",
@@ -99,7 +91,23 @@ class DeveloperMenuViewModel @Inject constructor(
                 sharedElementKey = "tile_feeding"
             ),
             ScreenDto.TileDto(
+                index = 1,
+                title = "Sleep",
+                iconName = "Bedtime",
+                destination = "babycare://sleep",
+                subtitleType = "SLEEP",
+                sharedElementKey = "tile_sleep"
+            ),
+            ScreenDto.TileDto(
                 index = 2,
+                title = "Nappy",
+                iconName = "ChildCare",
+                destination = "babycare://nappy",
+                subtitleType = "NAPPY",
+                sharedElementKey = "tile_nappy"
+            ),
+            ScreenDto.TileDto(
+                index = 3,
                 title = "Temperature",
                 iconName = "Thermostat",
                 destination = "babycare://temperature",
@@ -107,7 +115,7 @@ class DeveloperMenuViewModel @Inject constructor(
                 sharedElementKey = "tile_temperature"
             ),
             ScreenDto.TileDto(
-                index = 3,
+                index = 4,
                 title = "Growth",
                 iconName = "AutoGraph",
                 destination = "babycare://measurement",
@@ -115,20 +123,12 @@ class DeveloperMenuViewModel @Inject constructor(
                 sharedElementKey = "tile_measurement"
             ),
             ScreenDto.TileDto(
-                index = 4,
+                index = 5,
                 title = "Vaccination",
                 iconName = "Vaccines",
                 destination = "babycare://vaccination",
                 subtitleType = "VACCINATION",
                 sharedElementKey = "tile_vaccination"
-            ),
-            ScreenDto.TileDto(
-                index = 5,
-                title = "Sleep",
-                iconName = "Bedtime",
-                destination = "babycare://sleep",
-                subtitleType = "SLEEP",
-                sharedElementKey = "tile_sleep"
             ),
             ScreenDto.TileDto(
                 index = 6,
