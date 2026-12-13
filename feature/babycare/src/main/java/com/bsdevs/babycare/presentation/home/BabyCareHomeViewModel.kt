@@ -36,6 +36,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
 import com.bsdevs.babycare.core.domain.SleepPredictionEngine
+import com.bsdevs.network.dto.ScreenDto
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
@@ -113,8 +114,9 @@ class BabyCareHomeViewModel @Inject constructor(
             launch {
                 screenRepository.getScreenFlow("baby_home").collect { result ->
                     if (result is Result.Success) {
+                        val dtos = ensureSleepTilePresent(result.data)
                         val mappedData = withContext(dispatchers.default) {
-                            mapper.mapToData(result.data)
+                            mapper.mapToData(dtos)
                         }
                         _dynamicUi.value = mappedData
                         // Trigger update to include dynamic UI in state if already initialized
@@ -534,9 +536,54 @@ class BabyCareHomeViewModel @Inject constructor(
                     comment = event.comment
                 )
             }
+            is BabyEvent.Unknown -> {
+                val isSleep = event.unknownType.equals("SLEEP", ignoreCase = true) ||
+                        event.unknownType.equals("Sleep", ignoreCase = true) ||
+                        event.unknownType.equals("sleepLog", ignoreCase = true)
+                if (isSleep) {
+                    BabyActivity.Sleep(
+                        id = event.id,
+                        date = parentDate,
+                        time = event.time,
+                        dateTime = event.dateTimeString,
+                        durationMinutes = 0L,
+                        sleepType = "Sleep",
+                        comment = event.comment
+                    )
+                } else {
+                    BabyActivity.Nappy(NappyChangeDto(id = event.id, date = parentDate, type = "Unknown"))
+                }
+            }
             else -> {
                 // Fallback for Unknown or VitaminD (if handled separately)
                 BabyActivity.Nappy(NappyChangeDto(id = event.id, date = parentDate, type = "Unknown"))
+            }
+        }
+    }
+
+    private fun ensureSleepTilePresent(dtos: List<ScreenDto>): List<ScreenDto> {
+        val sleepTile = ScreenDto.TileDto(
+            index = 1,
+            title = "Sleep",
+            iconName = "Bedtime",
+            destination = "babycare://sleep",
+            subtitleType = "SLEEP",
+            sharedElementKey = "tile_sleep"
+        )
+        return dtos.map { dto ->
+            if (dto is ScreenDto.TileRowDto) {
+                val hasSleep = dto.tiles.any { it.destination == "babycare://sleep" || it.subtitleType == "SLEEP" }
+                if (!hasSleep) {
+                    val updatedTiles = dto.tiles.toMutableList()
+                    val insertIndex = updatedTiles.indexOfFirst { it.subtitleType == "NAPPY" || it.destination == "babycare://nappy" }
+                        .coerceAtLeast(0)
+                    updatedTiles.add(insertIndex, sleepTile)
+                    dto.copy(tiles = updatedTiles.mapIndexed { idx, t -> t.copy(index = idx) })
+                } else {
+                    dto
+                }
+            } else {
+                dto
             }
         }
     }
