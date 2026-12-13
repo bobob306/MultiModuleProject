@@ -25,6 +25,7 @@ interface BabyCareRepository {
     suspend fun getTemperatureEventById(userId: String, activityId: String): BabyEvent.Temperature?
     suspend fun getMeasurementEventById(userId: String, activityId: String): BabyEvent.Measurement?
     suspend fun getVaccinationEventById(userId: String, activityId: String): BabyEvent.Vaccination?
+    suspend fun getSleepEventById(userId: String, activityId: String): BabyEvent.Sleep?
     suspend fun updateActivityEvent(userId: String, date: String, eventId: String, updatedEvent: BabyEvent)
     suspend fun deleteActivityEvent(userId: String, date: String, eventId: String)
     fun getCurrentDate(): LocalDate

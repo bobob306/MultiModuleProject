@@ -16,6 +16,7 @@ class FormDeleterImpl @Inject constructor(
         "temperatureLog" -> performDelete(userId, entityId, "Temperature") { babyCareRepository.getTemperatureEventById(it, entityId) }
         "measurementLog" -> performDelete(userId, entityId, "Measurement") { babyCareRepository.getMeasurementEventById(it, entityId) }
         "vaccinationLog" -> performDelete(userId, entityId, "Vaccination") { babyCareRepository.getVaccinationEventById(it, entityId) }
+        "sleepLog" -> performDelete(userId, entityId, "Sleep") { babyCareRepository.getSleepEventById(it, entityId) }
         else -> Result.Error(UnsupportedOperationException("Delete not supported for target: $target"))
     }
 

@@ -144,6 +144,16 @@ class ScreenDtoMapperImpl @Inject constructor() : ScreenDtoMapper {
                     "index" to dto.index,
                     "requiredRoles" to dto.requiredRoles
                 )
+                is ScreenDto.SleepChartDto -> mapOf(
+                    "type" to "SLEEP_CHART",
+                    "index" to dto.index,
+                    "requiredRoles" to dto.requiredRoles
+                )
+                is ScreenDto.SleepInsightCardDto -> mapOf(
+                    "type" to "SLEEP_INSIGHT_CARD",
+                    "index" to dto.index,
+                    "requiredRoles" to dto.requiredRoles
+                )
                 else -> emptyMap<String, Any?>()
             }
         }
@@ -322,6 +332,20 @@ class ScreenDtoMapperImpl @Inject constructor() : ScreenDtoMapper {
 
                     "SHOPPING_LIST" -> {
                         ScreenDto.ShoppingListDto(
+                            index = item["index"].toString().toInt(),
+                            requiredRoles = (item["requiredRoles"] as? List<*>)?.filterIsInstance<String>()
+                        )
+                    }
+
+                    "SLEEP_CHART" -> {
+                        ScreenDto.SleepChartDto(
+                            index = item["index"].toString().toInt(),
+                            requiredRoles = (item["requiredRoles"] as? List<*>)?.filterIsInstance<String>()
+                        )
+                    }
+
+                    "SLEEP_INSIGHT_CARD" -> {
+                        ScreenDto.SleepInsightCardDto(
                             index = item["index"].toString().toInt(),
                             requiredRoles = (item["requiredRoles"] as? List<*>)?.filterIsInstance<String>()
                         )

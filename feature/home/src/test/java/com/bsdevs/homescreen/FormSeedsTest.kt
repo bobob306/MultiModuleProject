@@ -229,6 +229,27 @@ class FormSeedsTest {
         assertEquals("VACCINATION_SERIES", dynamicOptions["type"])
     }
 
+    // --- sleepLog ---
+
+    @Test
+    fun `sleepLog has correct top-level metadata`() {
+        val seed = FormSeeds.sleepLog
+        assertEquals("sleepLog", seed["submitTarget"])
+        assertEquals("back", seed["submitDestination"])
+        assertTrue(seed["deletable"] as Boolean)
+    }
+
+    @Test
+    fun `sleepLog fields cover date, start time, end time, sleep type, comment`() {
+        val fields = formFields(FormSeeds.sleepLog)
+        assertEquals(5, fields.size)
+        assertEquals("DATE_INPUT", fields[0]["type"])
+        assertEquals("TIME_INPUT", fields[1]["type"])
+        assertEquals("TIME_INPUT", fields[2]["type"])
+        assertEquals("RADIO",      fields[3]["type"])
+        assertEquals("TEXT_INPUT", fields[4]["type"])
+    }
+
     @Suppress("UNCHECKED_CAST")
     private fun formFields(seed: Map<String, Any>): List<Map<String, Any>> =
         seed["fields"] as List<Map<String, Any>>

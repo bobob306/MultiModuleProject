@@ -10,7 +10,8 @@ sealed class HomeFeedItem {
         val nappyCount: Int,
         val temperatureCount: Int,
         val measurementCount: Int,
-        val vaccinationCount: Int
+        val vaccinationCount: Int,
+        val sleepCount: Int = 0
     ) : HomeFeedItem()
 
     data class ActivityRow(val activity: BabyActivity) : HomeFeedItem()
@@ -28,6 +29,8 @@ data class BabyCareHomeViewData(
     val lastTemperature: String? = null,
     val lastMeasurement: String? = null,
     val lastVaccination: String? = null,
+    val lastSleep: String? = null,
+    val nextSleepPrediction: String? = null,
     val activityFeed: List<HomeFeedItem> = emptyList(),
     val dynamicUi: List<NetworkScreenData> = emptyList(),
     val canLoadMore: Boolean = true,
@@ -37,4 +40,4 @@ data class BabyCareHomeViewData(
     val collapsedHeaders: Set<String> = emptySet(),
 )
 
-enum class ActivityFilter { NONE, NAPPY, FEEDING, TEMPERATURE, MEASUREMENT, VACCINATION }
+enum class ActivityFilter { NONE, NAPPY, FEEDING, TEMPERATURE, MEASUREMENT, VACCINATION, SLEEP }

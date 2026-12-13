@@ -34,6 +34,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoGraph
+import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.ChildCare
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -108,6 +109,11 @@ fun BabyCareTileRowComponent(
                     val next = viewData?.nextFeedingPrediction
                     if ((last != null) && (next != null)) "$last\n$next" else last ?: next
                 }
+                "SLEEP" -> {
+                    val last = viewData?.lastSleep
+                    val next = viewData?.nextSleepPrediction
+                    if ((last != null) && (next != null)) "$last\n$next" else last ?: next
+                }
 
                 "TEMPERATURE" -> viewData?.lastTemperature
                 "MEASUREMENT" -> viewData?.lastMeasurement
@@ -147,6 +153,7 @@ fun LazyListScope.activityFeedItems(
     onNavigateToEditTemperature: (String) -> Unit,
     onNavigateToEditMeasurement: (String) -> Unit,
     onNavigateToEditVaccination: (String) -> Unit,
+    onNavigateToEditSleep: (String) -> Unit = {},
     sharedTransitionScope: SharedTransitionScope,
     animatedVisibilityScope: AnimatedVisibilityScope,
 ) {
@@ -286,6 +293,10 @@ fun LazyListScope.activityFeedItems(
                                             is BabyActivity.Vaccination -> onNavigateToEditVaccination(
                                                 activityId
                                             )
+
+                                            is BabyActivity.Sleep -> onNavigateToEditSleep(
+                                                activityId
+                                            )
                                         }
                                     }
                                 },
@@ -296,6 +307,7 @@ fun LazyListScope.activityFeedItems(
                                         is BabyActivity.Temperature -> ActivityFilter.TEMPERATURE
                                         is BabyActivity.Measurement -> ActivityFilter.MEASUREMENT
                                         is BabyActivity.Vaccination -> ActivityFilter.VACCINATION
+                                        is BabyActivity.Sleep -> ActivityFilter.SLEEP
                                     }
                                     onToggleActivityFilter(targetFilter)
                                 },
@@ -481,6 +493,12 @@ fun ActivityFeedItem(
             Color(0xFFFCE4EC),
             Color(0xFFC2185B)
         )
+
+        is BabyActivity.Sleep -> Triple(
+            Icons.Default.Bedtime,
+            Color(0xFFEDE7F6),
+            Color(0xFF512DA8)
+        )
     }
 
     val title = when (item) {
@@ -528,6 +546,13 @@ fun ActivityFeedItem(
         }
 
         is BabyActivity.Vaccination -> "Vaccination: ${item.dto.vaccinationNames.joinToString(", ")}"
+        is BabyActivity.Sleep -> {
+            val typeStr = item.sleepType ?: "Nap"
+            val hours = item.durationMinutes / 60
+            val mins = item.durationMinutes % 60
+            val durationStr = if (hours > 0) "${hours}h ${mins}m" else "${mins}m"
+            "Sleep ($typeStr): $durationStr"
+        }
     }
 
     val dismissState = rememberSwipeToDismissBoxState()

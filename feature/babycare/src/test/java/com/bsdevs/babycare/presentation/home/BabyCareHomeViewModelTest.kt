@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import com.bsdevs.babycare.core.data.BabyCareRepositoryImpl
 import com.bsdevs.babycare.core.testing.FakeBabyCareFirestoreService
 import com.bsdevs.babycare.core.network.BabyCareFirestoreService
+import com.bsdevs.babycare.core.domain.SleepPredictionEngine
 import com.bsdevs.babycare.presentation.common.BabyActivity
 import com.bsdevs.common.DispatcherProvider
 import com.bsdevs.common.TimeProvider
@@ -92,7 +93,8 @@ class BabyCareHomeViewModelTest {
         every { mapper.mapToData(any()) } returns emptyList()
         
         // viewModel init triggers initialLoad which uses repository
-        viewModel = BabyCareHomeViewModel(repository, accountService, screenRepository, userRepo, mapper, dispatchers)
+        val sleepPredictionEngine = SleepPredictionEngine()
+        viewModel = BabyCareHomeViewModel(repository, accountService, screenRepository, userRepo, mapper, dispatchers, sleepPredictionEngine)
     }
 
     @After
@@ -140,7 +142,7 @@ class BabyCareHomeViewModelTest {
         every { screenRepository.getScreenFlow("baby_home", any()) } returns flowOf(Result.Success(listOf(mockk())))
         
         // When recreating VM to trigger init
-        val vm = BabyCareHomeViewModel(repository, accountService, screenRepository, userRepo, mapper, dispatchers)
+        val vm = BabyCareHomeViewModel(repository, accountService, screenRepository, userRepo, mapper, dispatchers, SleepPredictionEngine())
         
         // Then
         vm.viewData.test {
@@ -391,7 +393,8 @@ class BabyCareHomeViewModelTest {
             screenRepository, 
             userRepo, 
             mapper, 
-            dispatchers
+            dispatchers,
+            SleepPredictionEngine()
         )
 
         // Then

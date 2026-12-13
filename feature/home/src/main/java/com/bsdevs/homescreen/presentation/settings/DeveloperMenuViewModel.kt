@@ -50,6 +50,7 @@ class DeveloperMenuViewModel @Inject constructor(
                 forms["temperatureLog"] = formMapper.mapToDto(FormSeeds.temperatureLog)
                 forms["measurementLog"] = formMapper.mapToDto(FormSeeds.measurementLog)
                 forms["vaccinationLog"] = formMapper.mapToDto(FormSeeds.vaccinationLog)
+                forms["sleepLog"] = formMapper.mapToDto(FormSeeds.sleepLog)
 
                 // Populate Screens
                 screens["baby_home"] = getBabyHomeScreen()
@@ -58,13 +59,10 @@ class DeveloperMenuViewModel @Inject constructor(
                 screens["temperature_screen"] = getTemperatureHistoryScreen()
                 screens["analysis_screen"] = getAnalysisScreen()
                 screens["shopping_list"] = getShoppingListScreen()
+                screens["sleep_screen"] = getSleepScreen()
 
                 val metadata = AppMetadataDto(screens = screens, forms = forms)
                 metadataRepository.updateMetadata(metadata)
-
-                // Individual deletions if still needed
-                formRepository.deleteForm("sleepLog")
-                screenRepository.deleteScreen("sleep_screen")
 
                 _uiState.update { it.copy(isSeeding = false, seedSuccess = true) }
             } catch (e: Exception) {
@@ -86,14 +84,6 @@ class DeveloperMenuViewModel @Inject constructor(
         val babyHomeTiles = listOf(
             ScreenDto.TileDto(
                 index = 0,
-                title = "Nappy",
-                iconName = "ChildCare",
-                destination = "babycare://nappy",
-                subtitleType = "NAPPY",
-                sharedElementKey = "tile_nappy"
-            ),
-            ScreenDto.TileDto(
-                index = 1,
                 title = "Feeding",
                 iconName = "Restaurant",
                 destination = "babycare://feeding",
@@ -101,7 +91,23 @@ class DeveloperMenuViewModel @Inject constructor(
                 sharedElementKey = "tile_feeding"
             ),
             ScreenDto.TileDto(
+                index = 1,
+                title = "Sleep",
+                iconName = "Bedtime",
+                destination = "babycare://sleep",
+                subtitleType = "SLEEP",
+                sharedElementKey = "tile_sleep"
+            ),
+            ScreenDto.TileDto(
                 index = 2,
+                title = "Nappy",
+                iconName = "ChildCare",
+                destination = "babycare://nappy",
+                subtitleType = "NAPPY",
+                sharedElementKey = "tile_nappy"
+            ),
+            ScreenDto.TileDto(
+                index = 3,
                 title = "Temperature",
                 iconName = "Thermostat",
                 destination = "babycare://temperature",
@@ -109,7 +115,7 @@ class DeveloperMenuViewModel @Inject constructor(
                 sharedElementKey = "tile_temperature"
             ),
             ScreenDto.TileDto(
-                index = 3,
+                index = 4,
                 title = "Growth",
                 iconName = "AutoGraph",
                 destination = "babycare://measurement",
@@ -117,7 +123,7 @@ class DeveloperMenuViewModel @Inject constructor(
                 sharedElementKey = "tile_measurement"
             ),
             ScreenDto.TileDto(
-                index = 4,
+                index = 5,
                 title = "Vaccination",
                 iconName = "Vaccines",
                 destination = "babycare://vaccination",
@@ -125,7 +131,7 @@ class DeveloperMenuViewModel @Inject constructor(
                 sharedElementKey = "tile_vaccination"
             ),
             ScreenDto.TileDto(
-                index = 5,
+                index = 6,
                 title = "Analysis",
                 iconName = "AutoGraph",
                 destination = "babycare://graph",
@@ -138,6 +144,13 @@ class DeveloperMenuViewModel @Inject constructor(
         return listOf(
             ScreenDto.TileRowDto(index = 0, tiles = babyHomeTiles),
             ScreenDto.ActivityFeedDto(index = 1)
+        )
+    }
+
+    private fun getSleepScreen(): List<ScreenDto> {
+        return listOf(
+            ScreenDto.SleepInsightCardDto(index = 0),
+            ScreenDto.SleepChartDto(index = 1)
         )
     }
 

@@ -35,6 +35,8 @@ import com.bsdevs.babycare.presentation.measurement.MeasurementHistoryItems
 import com.bsdevs.babycare.presentation.measurement.MeasurementViewModel
 import com.bsdevs.babycare.presentation.shopping.ShoppingListItems
 import com.bsdevs.babycare.presentation.shopping.ShoppingListViewModel
+import com.bsdevs.babycare.presentation.sleep.SleepChartComponent
+import com.bsdevs.babycare.presentation.sleep.SleepInsightCardComponent
 import com.bsdevs.babycare.presentation.temperature.TemperatureChartComponent
 import com.bsdevs.babycare.presentation.temperature.TemperatureDataViewModel
 import com.bsdevs.babycare.presentation.temperature.TemperatureHistoryComponent
@@ -75,6 +77,9 @@ data class NappyChangeRoute(val activityId: String? = null)
 @Serializable
 data class FeedingRoute(val activityId: String? = null, val startSide: String? = null)
 
+@Serializable
+data class SleepRoute(val activityId: String? = null)
+
 fun NavController.navigateToBabyCareHome(navOptions: NavOptions? = null) =
     navigate(route = BabyCareHomeRoute, navOptions = navOptions)
 
@@ -86,6 +91,9 @@ fun NavController.navigateToVaccinationHistory(navOptions: NavOptions? = null) =
 
 fun NavController.navigateToFeeding(activityId: String? = null, navOptions: NavOptions? = null) =
     navigate(route = FeedingRoute(activityId), navOptions = navOptions)
+
+fun NavController.navigateToSleep(activityId: String? = null, navOptions: NavOptions? = null) =
+    navigate(route = SleepRoute(activityId), navOptions = navOptions)
 
 fun NavController.navigateToTemperature(
     activityId: String? = null,
@@ -136,6 +144,7 @@ fun NavGraphBuilder.babyCareSection(
                         "babycare://measurement" -> navController.navigateToMeasurement()
                         "babycare://vaccination" -> navController.navigateToVaccinationHistory()
                         "babycare://graph" -> navController.navigateToGraph()
+                        "babycare://sleep" -> navController.navigateToSleep()
                     }
                 },
                 lazyFeatureContent = { component ->
@@ -155,6 +164,7 @@ fun NavGraphBuilder.babyCareSection(
                                             "babycare://measurement" -> navController.navigateToMeasurement()
                                             "babycare://vaccination" -> navController.navigateToVaccinationHistory()
                                             "babycare://graph" -> navController.navigateToGraph()
+                                            "babycare://sleep" -> navController.navigateToSleep()
                                         }
                                     },
                                     sharedTransitionScope = sharedTransitionScope,
@@ -199,6 +209,12 @@ fun NavGraphBuilder.babyCareSection(
                                 onNavigateToEditVaccination = { id ->
                                     navigateToForm(
                                         "vaccinationLog",
+                                        id
+                                    )
+                                },
+                                onNavigateToEditSleep = { id ->
+                                    navigateToForm(
+                                        "sleepLog",
                                         id
                                     )
                                 },
@@ -429,6 +445,43 @@ fun NavGraphBuilder.babyCareSection(
                                 onEdit = { id -> navigateToForm("vaccinationLog", id) },
                                 onDelete = { itemToDelete = it }
                             )
+                            true
+                        }
+
+                        else -> false
+                    }
+                }
+            )
+        }
+        composable<SleepRoute>(
+            deepLinks = listOf(
+                navDeepLink<SleepRoute>(basePath = "babycare://sleep")
+            )
+        ) {
+            val babyViewModel: BabyCareHomeViewModel = hiltViewModel()
+            val cachedDays by babyViewModel.cachedDays.collectAsStateWithLifecycle()
+
+            GenericSduiScreen(
+                screenId = "sleep_screen",
+                title = "Sleep Tracking",
+                onNavigateBack = { navController.popBackStack() },
+                onAddNew = { navigateToForm("sleepLog", null) },
+                lazyFeatureContent = { component ->
+                    when (component) {
+                        is NetworkScreenData.SleepInsightCardDataNetwork -> {
+                            item {
+                                SleepInsightCardComponent(
+                                    cachedDays = cachedDays,
+                                    onLogSleepClick = { navigateToForm("sleepLog", null) }
+                                )
+                            }
+                            true
+                        }
+
+                        is NetworkScreenData.SleepChartDataNetwork -> {
+                            item {
+                                SleepChartComponent(cachedDays = cachedDays)
+                            }
                             true
                         }
 

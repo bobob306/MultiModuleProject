@@ -131,6 +131,14 @@ class ScreenDataMapperImpl @Inject constructor() : ScreenDataMapper {
                 is ScreenDto.ShoppingListDto -> NetworkScreenData.ShoppingListDataNetwork(
                     index = item.index
                 )
+
+                is ScreenDto.SleepChartDto -> NetworkScreenData.SleepChartDataNetwork(
+                    index = item.index
+                )
+
+                is ScreenDto.SleepInsightCardDto -> NetworkScreenData.SleepInsightCardDataNetwork(
+                    index = item.index
+                )
             }
         }
         return listOfData

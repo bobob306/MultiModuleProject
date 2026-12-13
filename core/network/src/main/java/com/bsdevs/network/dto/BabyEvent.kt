@@ -22,6 +22,7 @@ sealed class BabyEvent {
             is Temperature -> "TEMPERATURE"
             is Measurement -> "MEASUREMENT"
             is Vaccination -> "VACCINATION"
+            is Sleep -> "SLEEP"
             is Unknown -> this.unknownType
             is VitaminD -> "VITAMIN_D"
         }
@@ -33,6 +34,7 @@ sealed class BabyEvent {
             is Temperature -> copy(isPendingSync = pending)
             is Measurement -> copy(isPendingSync = pending)
             is Vaccination -> copy(isPendingSync = pending)
+            is Sleep -> copy(isPendingSync = pending)
             is VitaminD -> copy(isPendingSync = pending)
             is Unknown -> copy(isPendingSync = pending)
         }
@@ -102,6 +104,19 @@ sealed class BabyEvent {
         val vaccinationNames: List<String>? = null,
         val location: String? = null,
         val seriesId: String? = null
+    ) : BabyEvent()
+
+    @Serializable
+    @SerialName("SLEEP")
+    data class Sleep(
+        override val id: String = "",
+        override val time: String = "",
+        override val dateTimeString: String = "",
+        override val comment: String? = null,
+        override val isPendingSync: Boolean = false,
+        val durationMinutes: Long = 0,
+        val sleepType: String? = null,
+        val endTime: String? = null
     ) : BabyEvent()
 
     @Serializable

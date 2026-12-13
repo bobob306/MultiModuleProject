@@ -21,6 +21,7 @@ class FormPrefillerImpl @Inject constructor(
         "temperatureLog" -> loadTemperatureValues(userId, entityId)
         "measurementLog" -> loadMeasurementValues(userId, entityId)
         "vaccinationLog" -> loadVaccinationValues(userId, entityId)
+        "sleepLog" -> loadSleepValues(userId, entityId)
         else -> null
     }
 
@@ -100,6 +101,19 @@ class FormPrefillerImpl @Inject constructor(
             event.vaccinationNames?.let { put("vaccination_names", it) }
             event.location?.let { put("location", it) }
             event.seriesId?.let { put("series_id", it) }
+            event.comment?.let { put("comment", it) }
+        }
+    }
+
+    private suspend fun loadSleepValues(userId: String, entityId: String): Map<String, Any>? {
+        val event = babyCareRepository.getSleepEventById(userId, entityId) ?: return null
+        return buildMap {
+            put("date", event.dateTimeString.substringBefore("T").substringBefore(" "))
+            put("start_time", event.time)
+            put("time", event.time)
+            event.endTime?.let { put("end_time", it) }
+            event.sleepType?.let { put("sleep_type", it) }
+            put("duration_minutes", event.durationMinutes)
             event.comment?.let { put("comment", it) }
         }
     }

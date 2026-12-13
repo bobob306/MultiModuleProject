@@ -6,6 +6,7 @@ import com.bsdevs.coffeescreen.data.CoffeeRepository
 import com.bsdevs.network.dto.CoffeeDto
 import com.bsdevs.common.result.Result
 import com.bsdevs.data.repository.FormSubmitter
+import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -24,6 +25,7 @@ class FormSubmitterImpl @Inject constructor(
         "temperatureLog" -> submitTemperature(userId, entityId, values)
         "measurementLog" -> submitMeasurement(userId, entityId, values)
         "vaccinationLog" -> submitVaccination(userId, entityId, values)
+        "sleepLog" -> submitSleep(userId, entityId, values)
         else -> Result.Error(IllegalArgumentException("Unknown submit target: $target"))
     }
 
@@ -204,6 +206,50 @@ class FormSubmitterImpl @Inject constructor(
             vaccinationNames = names,
             location = values["location"] as? String,
             seriesId = seriesId,
+            comment = values["comment"] as? String,
+            isPendingSync = true
+        )
+        entityId?.let {
+            babyCareRepository.updateActivityEvent(userId, date, it, event)
+        } ?: babyCareRepository.saveActivityEvent(userId, date, event)
+
+        Result.Success(Unit)
+    } catch (e: Exception) {
+        Result.Error(e)
+    }
+
+    private suspend fun submitSleep(userId: String, entityId: String?, values: Map<String, Any>): Result<Unit> = try {
+        val date = values["date"] as? String
+            ?: return Result.Error(IllegalArgumentException("sleepLog requires 'date' field"))
+        val time = values["start_time"] as? String ?: values["time"] as? String ?: "00:00"
+        val endTime = values["end_time"] as? String
+
+        val duration = if (!endTime.isNullOrBlank()) {
+            try {
+                val startLocal = LocalTime.parse(time)
+                val endLocal = LocalTime.parse(endTime)
+                var diff = Duration.between(startLocal, endLocal).toMinutes()
+                if (diff < 0) diff += 1440
+                diff
+            } catch (_: Exception) {
+                (values["duration_minutes"] as? Number)?.toLong() ?: 0L
+            }
+        } else {
+            (values["duration_minutes"] as? Number)?.toLong() ?: 0L
+        }
+
+        val utcDateTimeString = LocalDateTime.of(LocalDate.parse(date), LocalTime.parse(time))
+            .atZone(ZoneId.systemDefault())
+            .toInstant()
+            .toString()
+
+        val event = BabyEvent.Sleep(
+            id = entityId ?: UUID.randomUUID().toString(),
+            time = time,
+            dateTimeString = utcDateTimeString,
+            durationMinutes = duration,
+            sleepType = values["sleep_type"] as? String,
+            endTime = endTime,
             comment = values["comment"] as? String,
             isPendingSync = true
         )

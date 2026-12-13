@@ -57,6 +57,16 @@ sealed class BabyActivity {
         override val comment: String? = dto.comment
     }
 
+    data class Sleep(
+        override val id: String?,
+        override val date: String?,
+        override val time: String?,
+        override val dateTime: String,
+        val durationMinutes: Long,
+        val sleepType: String?,
+        override val comment: String?
+    ) : BabyActivity()
+
     val dateTimeString: String
         get() = "${date ?: ""}_${time ?: ""}"
 }
