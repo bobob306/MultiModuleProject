@@ -314,11 +314,14 @@ class BabyCareRepositoryImpl @Inject constructor(
                 location = eventMap["location"] as? String,
                 seriesId = eventMap["seriesId"] as? String
             )
-            type == "SLEEP" -> BabyEvent.Sleep(
+            type.equals("SLEEP", ignoreCase = true) || type.equals("sleepLog", ignoreCase = true) -> BabyEvent.Sleep(
                 id = id, time = time, dateTimeString = dateTimeString, comment = comment, isPendingSync = isPendingSync,
-                durationMinutes = (eventMap["durationMinutes"] as? Number)?.toLong() ?: 0L,
-                sleepType = eventMap["sleepType"] as? String,
-                endTime = eventMap["endTime"] as? String
+                durationMinutes = (eventMap["durationMinutes"] as? Number)?.toLong()
+                    ?: (eventMap["duration_minutes"] as? Number)?.toLong()
+                    ?: (eventMap["totalDuration"] as? Number)?.toLong()
+                    ?: 0L,
+                sleepType = (eventMap["sleepType"] as? String) ?: (eventMap["sleep_type"] as? String),
+                endTime = (eventMap["endTime"] as? String) ?: (eventMap["end_time"] as? String)
             )
             type == "VITAMIN_D" -> BabyEvent.VitaminD(
                 id = id, time = time, dateTimeString = dateTimeString, comment = comment, isPendingSync = isPendingSync
