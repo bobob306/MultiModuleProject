@@ -255,4 +255,33 @@ class FormSubmitterImplTest {
     fun `vaccinationLog returns Error when date field is missing`() = runTest {
         assertTrue(router.submit("u", "vaccinationLog", null, mapOf("vaccination_names" to listOf("Polio"))) is Result.Error)
     }
+
+    // --- sleepLog ---
+
+    @Test
+    fun `sleepLog routes to BabyCareRepository with SLEEP event type and calculates duration`() = runTest {
+        val eventSlot = slot<BabyEvent>()
+        coEvery { babyCareRepository.saveActivityEvent(any(), any(), capture(eventSlot)) } returns Unit
+
+        val result = router.submit("user1", "sleepLog", null, mapOf(
+            "date" to "2026-08-31",
+            "start_time" to "13:00",
+            "end_time" to "14:30",
+            "sleep_type" to "Nap",
+            "comment" to "slept well"
+        ))
+
+        assertTrue(result is Result.Success)
+        val event = eventSlot.captured as BabyEvent.Sleep
+        assertEquals("SLEEP", event.type)
+        assertEquals(90L, event.durationMinutes)
+        assertEquals("Nap", event.sleepType)
+        assertEquals("14:30", event.endTime)
+        assertEquals("slept well", event.comment)
+    }
+
+    @Test
+    fun `sleepLog returns Error when date field is missing`() = runTest {
+        assertTrue(router.submit("u", "sleepLog", null, mapOf("start_time" to "13:00")) is Result.Error)
+    }
 }

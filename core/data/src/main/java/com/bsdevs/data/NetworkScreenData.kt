@@ -152,6 +152,14 @@ sealed class NetworkScreenData(
         override val index: Int,
     ) : NetworkScreenData(index)
 
+    data class SleepChartDataNetwork(
+        override val index: Int,
+    ) : NetworkScreenData(index)
+
+    data class SleepInsightCardDataNetwork(
+        override val index: Int,
+    ) : NetworkScreenData(index)
+
     data class TileDataNetwork(
         val index: Int,
         val title: String,

@@ -162,6 +162,20 @@ sealed class ScreenDto {
     ) : ScreenDto()
 
     @Serializable
+    @SerialName("SLEEP_CHART")
+    data class SleepChartDto(
+        @SerialName("index") override val index: Int,
+        @SerialName("requiredRoles") override val requiredRoles: List<String>? = null
+    ) : ScreenDto()
+
+    @Serializable
+    @SerialName("SLEEP_INSIGHT_CARD")
+    data class SleepInsightCardDto(
+        @SerialName("index") override val index: Int,
+        @SerialName("requiredRoles") override val requiredRoles: List<String>? = null
+    ) : ScreenDto()
+
+    @Serializable
     data class TileDto(
         @SerialName("index") val index: Int,
         @SerialName("title") val title: String,

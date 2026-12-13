@@ -41,6 +41,7 @@ class HomeScreenViewModel @Inject constructor(
             formRepository.seedFormIfAbsent("temperatureLog", FormSeeds.temperatureLog)
             formRepository.seedFormIfAbsent("measurementLog", FormSeeds.measurementLog)
             formRepository.seedFormIfAbsent("vaccinationLog", FormSeeds.vaccinationLog)
+            formRepository.seedFormIfAbsent("sleepLog", FormSeeds.sleepLog)
             Log.d("HomeScreenViewModel", "Forms seeding completed (or at least triggered)")
         }
     }

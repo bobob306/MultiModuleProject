@@ -186,4 +186,25 @@ class FormPrefillerImplTest {
         assertEquals("hep_b_series", result["series_id"])
         assertEquals("No reaction", result["comment"])
     }
+
+    // --- sleepLog ---
+
+    @Test
+    fun `sleepLog maps all fields correctly`() = runTest {
+        coEvery { babyCareRepository.getSleepEventById("u", "s1") } returns BabyEvent.Sleep(
+            time = "13:00",
+            dateTimeString = "2026-08-31 13:00",
+            durationMinutes = 90L,
+            sleepType = "Nap",
+            endTime = "14:30",
+            comment = "slept well"
+        )
+        val result = prefiller.loadExistingValues("u", "sleepLog", "s1")!!
+        assertEquals("2026-08-31", result["date"])
+        assertEquals("13:00", result["start_time"])
+        assertEquals("14:30", result["end_time"])
+        assertEquals("Nap", result["sleep_type"])
+        assertEquals(90L, result["duration_minutes"])
+        assertEquals("slept well", result["comment"])
+    }
 }

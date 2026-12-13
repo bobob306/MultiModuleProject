@@ -182,4 +182,22 @@ internal object FormSeeds {
             mapOf("fieldKey" to "comment", "type" to "TEXT_INPUT", "label" to "Comment", "required" to false, "index" to 5),
         ),
     )
+
+    val sleepLog: Map<String, Any> = mapOf(
+        "title" to "Log sleep",
+        "submitTarget" to "sleepLog",
+        "submitDestination" to "back",
+        "deletable" to true,
+        "fields" to listOf(
+            mapOf("fieldKey" to "date", "type" to "DATE_INPUT", "label" to "Date", "required" to true, "index" to 0),
+            mapOf("fieldKey" to "start_time", "type" to "TIME_INPUT", "label" to "Start Time", "required" to true, "index" to 1),
+            mapOf("fieldKey" to "end_time", "type" to "TIME_INPUT", "label" to "End Time", "required" to true, "index" to 2),
+            mapOf(
+                "fieldKey" to "sleep_type", "type" to "RADIO", "label" to "Type",
+                "required" to true, "index" to 3,
+                "options" to listOf("Nap", "Night"),
+            ),
+            mapOf("fieldKey" to "comment", "type" to "TEXT_INPUT", "label" to "Comment", "required" to false, "index" to 4),
+        ),
+    )
 }

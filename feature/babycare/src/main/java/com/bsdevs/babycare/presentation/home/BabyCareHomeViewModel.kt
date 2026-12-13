@@ -58,6 +58,8 @@ class BabyCareHomeViewModel @Inject constructor(
     private val _viewData = MutableStateFlow<Result<BabyCareHomeViewData>>(Result.Loading)
     val viewData: StateFlow<Result<BabyCareHomeViewData>> = _viewData.asStateFlow()
 
+    val cachedDays: StateFlow<List<DailyLogDto>> = repository.cachedDays
+
     init {
         // 🌟 1. Observe the baby profile for server-side predictions reactively
         viewModelScope.launch {
@@ -361,6 +363,7 @@ class BabyCareHomeViewModel @Inject constructor(
                     ActivityFilter.TEMPERATURE -> event is BabyEvent.Temperature
                     ActivityFilter.MEASUREMENT -> event is BabyEvent.Measurement
                     ActivityFilter.VACCINATION -> event is BabyEvent.Vaccination
+                    ActivityFilter.SLEEP -> event is BabyEvent.Sleep
                 }
             }
 
@@ -369,6 +372,7 @@ class BabyCareHomeViewModel @Inject constructor(
             val temperatureCount = visibleEvents.count { it is BabyEvent.Temperature }
             val measurementCount = visibleEvents.count { it is BabyEvent.Measurement }
             val vaccinationCount = visibleEvents.count { it is BabyEvent.Vaccination }
+            val sleepCount = visibleEvents.count { it is BabyEvent.Sleep }
             val displayHeaderTitle = formatHeaderDate(dayLog.date)
 
             val isVitaminDTakenForDay =
@@ -381,7 +385,8 @@ class BabyCareHomeViewModel @Inject constructor(
                     nappyCount,
                     temperatureCount,
                     measurementCount,
-                    vaccinationCount
+                    vaccinationCount,
+                    sleepCount
                 )
             )
 
@@ -501,6 +506,17 @@ class BabyCareHomeViewModel @Inject constructor(
                     showVitaminDToggle = showToggle
                 )
             }
+            is BabyEvent.Sleep -> {
+                BabyActivity.Sleep(
+                    id = event.id,
+                    date = parentDate,
+                    time = event.time,
+                    dateTime = event.dateTimeString,
+                    durationMinutes = event.durationMinutes,
+                    sleepType = event.sleepType,
+                    comment = event.comment
+                )
+            }
             else -> {
                 // Fallback for Unknown or VitaminD (if handled separately)
                 BabyActivity.Nappy(NappyChangeDto(id = event.id, date = parentDate, type = "Unknown"))
@@ -566,6 +582,7 @@ class BabyCareHomeViewModel @Inject constructor(
             is BabyActivity.Temperature -> activity.dto.date to activity.dto.id
             is BabyActivity.Measurement -> activity.dto.date to activity.dto.id
             is BabyActivity.Vaccination -> activity.dto.date to activity.dto.id
+            is BabyActivity.Sleep -> activity.date to activity.id
         }
 
         if (date != null && eventId != null) {

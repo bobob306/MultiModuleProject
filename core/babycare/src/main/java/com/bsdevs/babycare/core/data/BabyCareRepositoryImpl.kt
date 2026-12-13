@@ -314,6 +314,12 @@ class BabyCareRepositoryImpl @Inject constructor(
                 location = eventMap["location"] as? String,
                 seriesId = eventMap["seriesId"] as? String
             )
+            type == "SLEEP" -> BabyEvent.Sleep(
+                id = id, time = time, dateTimeString = dateTimeString, comment = comment, isPendingSync = isPendingSync,
+                durationMinutes = (eventMap["durationMinutes"] as? Number)?.toLong() ?: 0L,
+                sleepType = eventMap["sleepType"] as? String,
+                endTime = eventMap["endTime"] as? String
+            )
             type == "VITAMIN_D" -> BabyEvent.VitaminD(
                 id = id, time = time, dateTimeString = dateTimeString, comment = comment, isPendingSync = isPendingSync
             )
@@ -468,6 +474,9 @@ class BabyCareRepositoryImpl @Inject constructor(
     override suspend fun getTemperatureEventById(userId: String, activityId: String) = 
         getActivityEventById(userId, activityId) as? BabyEvent.Temperature
 
+    override suspend fun getSleepEventById(userId: String, activityId: String): BabyEvent.Sleep? = 
+        getActivityEventById(userId, activityId) as? BabyEvent.Sleep
+
     private suspend fun getActivityEventById(userId: String, activityId: String): BabyEvent? = withContext(dispatchers.io) {
         val cached = _cachedDays.value.asSequence().flatMap { it.events }.firstOrNull { it.id == activityId }
         if (cached != null) return@withContext cached
@@ -596,6 +605,13 @@ class BabyCareRepositoryImpl @Inject constructor(
                     "vaccinationNames" to e.vaccinationNames,
                     "location" to e.location,
                     "seriesId" to e.seriesId
+                ))
+            }
+            is BabyEvent.Sleep -> {
+                base.putAll(mapOf(
+                    "durationMinutes" to e.durationMinutes.takeIf { it > 0 },
+                    "sleepType" to e.sleepType,
+                    "endTime" to e.endTime
                 ))
             }
             is BabyEvent.VitaminD -> {}

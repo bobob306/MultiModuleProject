@@ -129,4 +129,19 @@ class FormDeleterImplTest {
         assertTrue(result is Result.Success)
         coVerify { babyCareRepository.deleteActivityEvent("u", "2026-09-03", "v1") }
     }
+
+    // --- sleepLog ---
+
+    @Test
+    fun `sleepLog extracts date and deletes event`() = runTest {
+        coEvery { babyCareRepository.getSleepEventById("u", "s1") } returns BabyEvent.Sleep(
+            id = "s1", time = "13:00",
+            dateTimeString = "2026-09-04 13:00",
+        )
+
+        val result = deleter.delete("u", "sleepLog", "s1")
+
+        assertTrue(result is Result.Success)
+        coVerify { babyCareRepository.deleteActivityEvent("u", "2026-09-04", "s1") }
+    }
 }
